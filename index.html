@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="kaa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DRIVE — Avtomobil Dúnyası</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #CC0000;
+  --red2: #FF1A1A;
+  --red-glow: rgba(204,0,0,0.4);
+  --dark: #050507;
+  --dark2: #090910;
+  --card: #0E0E16;
+  --card2: #13131E;
+  --text: #F0F0F8;
+  --muted: #55556A;
+  --border: rgba(255,255,255,0.06);
+  --border-red: rgba(204,0,0,0.25);
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body { background: var(--dark); color: var(--text); font-family: 'Barlow', sans-serif; overflow-x: hidden; }
+
+/* NAV */
+nav {
+  position:fixed; top:0; width:100%; z-index:500;
+  display:flex; justify-content:space-between; align-items:center;
+  padding:20px 56px;
+  background:rgba(5,5,7,.92);
+  backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+}
+.logo {
+  font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:8px;
+  text-decoration:none;
+  background:linear-gradient(135deg,var(--red),var(--red2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  position:relative; transition:letter-spacing .35s;
+}
+.logo::after {
+  content:''; position:absolute; bottom:-4px; left:0;
+  width:0; height:2px;
+  background:linear-gradient(90deg,var(--red),var(--red2));
+  transition:width .4s;
+}
+.logo:hover { letter-spacing:11px; }
+.logo:hover::after { width:100%; }
+
+.nav-links { display:flex; gap:34px; list-style:none; }
+.nav-links a {
+  color:var(--muted); text-decoration:none;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:12px; letter-spacing:2.5px; text-transform:uppercase; font-weight:700;
+  position:relative; padding-bottom:5px; transition:color .25s;
+}
+.nav-links a::after {
+  content:''; position:absolute; bottom:0; left:50%;
+  width:0; height:1.5px; background:var(--red2);
+  transform:translateX(-50%); transition:width .3s;
+}
+.nav-links a:hover, .nav-links a.active { color:#fff; }
+.nav-links a:hover::after, .nav-links a.active::after { width:100%; }
+
+.nav-btn {
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:12px; letter-spacing:2.5px; text-transform:uppercase; font-weight:800;
+  text-decoration:none; color:white; padding:10px 26px;
+  border:1.5px solid var(--red);
+  position:relative; overflow:hidden;
+  transition:box-shadow .3s, transform .2s;
+}
+.nav-btn::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,var(--red),var(--red2));
+  transform:translateX(-101%);
+  transition:transform .35s cubic-bezier(.4,0,.2,1); z-index:-1;
+}
+.nav-btn:hover::before { transform:translateX(0); }
+.nav-btn:hover { box-shadow:0 0 28px var(--red-glow); transform:translateY(-1px); }
+
+/* HERO */
+.hero {
+  min-height:100vh; display:flex; align-items:center;
+  padding:140px 56px 100px; position:relative; overflow:hidden;
+}
+.hero-grid {
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(204,0,0,.035) 1px, transparent 1px),
+    linear-gradient(90deg,rgba(204,0,0,.035) 1px, transparent 1px);
+  background-size:64px 64px;
+  animation:gridScroll 18s linear infinite;
+}
+@keyframes gridScroll { from{background-position:0 0;} to{background-position:64px 64px;} }
+
+.hero-glow {
+  position:absolute; right:8%; top:50%; transform:translateY(-50%);
+  width:700px; height:700px;
+  background:radial-gradient(circle,rgba(204,0,0,.10) 0%,transparent 70%);
+  pointer-events:none; animation:pulseGlow 5s ease-in-out infinite;
+}
+@keyframes pulseGlow {
+  0%,100%{transform:translateY(-50%) scale(1); opacity:.8;}
+  50%{transform:translateY(-52%) scale(1.12); opacity:1;}
+}
+.hero-ghost {
+  position:absolute; right:-80px; top:50%; transform:translateY(-50%);
+  font-family:'Bebas Neue',sans-serif; font-size:35vw; color:transparent;
+  -webkit-text-stroke:1px rgba(204,0,0,.04);
+  pointer-events:none; line-height:1;
+  animation:ghostDrift 10s ease-in-out infinite;
+}
+@keyframes ghostDrift {
+  0%,100%{transform:translateY(-50%);}
+  50%{transform:translateY(-53%);}
+}
+
+.hero-content { position:relative; z-index:2; max-width:720px; }
+
+.hero-badge {
+  display:inline-flex; align-items:center; gap:10px;
+  background:rgba(204,0,0,.07); border:1px solid var(--border-red);
+  padding:6px 18px;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:11px; letter-spacing:3.5px; text-transform:uppercase;
+  color:var(--red2); font-weight:700; margin-bottom:30px;
+  animation:fadeUp .8s ease both;
+}
+.badge-dot {
+  width:7px; height:7px; background:var(--red2); border-radius:50%;
+  box-shadow:0 0 10px var(--red2); animation:blink 1.4s infinite;
+}
+@keyframes blink {
+  0%,100%{opacity:1; box-shadow:0 0 10px var(--red2);}
+  50%{opacity:.3; box-shadow:none;}
+}
+
+h1 {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(68px,11vw,148px); line-height:.9; letter-spacing:2px;
+  animation:fadeUp .8s .15s ease both;
+}
+h1 .acc {
+  display:block;
+  background:linear-gradient(135deg,var(--red) 0%,var(--red2) 55%,#ff7070);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 40px rgba(204,0,0,.45));
+}
+.hero-line {
+  width:72px; height:3px;
+  background:linear-gradient(90deg,var(--red),transparent);
+  margin:22px 0; animation:fadeUp .8s .25s ease both;
+}
+.hero-desc {
+  font-size:16.5px; color:var(--muted); line-height:1.9; max-width:460px;
+  animation:fadeUp .8s .3s ease both;
+}
+.hero-cta { display:flex; gap:16px; margin-top:46px; flex-wrap:wrap; animation:fadeUp .8s .4s ease both; }
+
+.btn-main {
+  display:inline-flex; align-items:center; gap:10px;
+  background:linear-gradient(135deg,var(--red),var(--red2));
+  color:white; text-decoration:none;
+  padding:15px 36px; font-weight:700;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:14px; letter-spacing:2px; text-transform:uppercase;
+  position:relative; overflow:hidden;
+  transition:transform .25s, box-shadow .25s;
+}
+.btn-main::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);
+  opacity:0; transition:opacity .3s;
+}
+.btn-main:hover { transform:translateY(-3px); box-shadow:0 22px 50px rgba(204,0,0,.55); }
+.btn-main:hover::after { opacity:1; }
+.btn-main .ico { font-size:20px; display:inline-block; transition:transform .3s; }
+.btn-main:hover .ico { transform:translateX(5px) scale(1.15); }
+
+.btn-outline {
+  display:inline-flex; align-items:center; gap:10px;
+  border:1.5px solid rgba(255,255,255,.14);
+  color:var(--text); text-decoration:none;
+  padding:15px 36px; font-weight:700;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:14px; letter-spacing:2px; text-transform:uppercase;
+  transition:all .3s;
+}
+.btn-outline:hover {
+  border-color:var(--red2); color:var(--red2);
+  background:rgba(204,0,0,.08);
+  box-shadow:0 0 24px rgba(204,0,0,.2);
+  transform:translateY(-3px);
+}
+
+.hero-stats {
+  display:flex; gap:52px; margin-top:64px;
+  padding-top:38px; border-top:1px solid var(--border);
+  flex-wrap:wrap; animation:fadeUp .8s .5s ease both;
+}
+.stat-item { cursor:default; transition:transform .3s; }
+.stat-item:hover { transform:translateY(-5px); }
+.stat-num {
+  font-family:'Bebas Neue',sans-serif; font-size:44px;
+  background:linear-gradient(135deg,var(--red),var(--red2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  transition:filter .3s;
+}
+.stat-item:hover .stat-num { filter:drop-shadow(0 0 14px var(--red-glow)); }
+.stat-label {
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:11px; letter-spacing:2.5px; text-transform:uppercase; color:#3a3a52; margin-top:2px;
+}
+@keyframes fadeUp { from{opacity:0;transform:translateY(30px);} to{opacity:1;transform:translateY(0);} }
+
+/* MARQUEE */
+.marquee-wrap {
+  background:var(--dark2);
+  border-top:1px solid var(--border-red);
+  border-bottom:1px solid var(--border-red);
+  overflow:hidden; position:relative;
+}
+.marquee-wrap::before,.marquee-wrap::after {
+  content:''; position:absolute; top:0; bottom:0; width:100px; z-index:2; pointer-events:none;
+}
+.marquee-wrap::before { left:0; background:linear-gradient(90deg,var(--dark2),transparent); }
+.marquee-wrap::after  { right:0; background:linear-gradient(-90deg,var(--dark2),transparent); }
+.marquee-track {
+  display:flex; animation:marq 30s linear infinite;
+  width:max-content; padding:16px 0;
+}
+.marq-item {
+  display:flex; align-items:center; gap:14px; padding:0 28px;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:14px; letter-spacing:4px; color:rgba(255,255,255,.3);
+  text-transform:uppercase; font-weight:700; cursor:default; transition:color .3s;
+}
+.marq-item:hover { color:var(--red2); }
+.marq-emoji { font-size:20px; display:inline-block; transition:transform .3s; }
+.marq-item:hover .marq-emoji { transform:scale(1.35) rotate(-8deg); }
+.marq-sep { width:4px; height:4px; background:rgba(204,0,0,.3); border-radius:50%; }
+@keyframes marq { 0%{transform:translateX(0);} 100%{transform:translateX(-50%);} }
+
+/* SECTION */
+.section { padding:100px 56px; }
+.section-tag {
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:11px; letter-spacing:4px; text-transform:uppercase;
+  color:var(--red2); font-weight:700;
+  display:flex; align-items:center; gap:10px; margin-bottom:10px;
+}
+.section-tag::before { content:''; display:inline-block; width:22px; height:2px; background:var(--red2); }
+.section-title {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(38px,5vw,62px); letter-spacing:2px; line-height:1;
+}
+.section-head { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:52px; }
+.section-more {
+  color:var(--muted); text-decoration:none;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:12px; letter-spacing:2px; text-transform:uppercase; font-weight:700;
+  display:flex; align-items:center; gap:8px; transition:color .3s,gap .3s;
+}
+.section-more:hover { color:var(--red2); gap:14px; }
+
+/* CAR CARDS */
+.cars-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+.car-card {
+  background:var(--card); border:1px solid var(--border);
+  position:relative; overflow:hidden;
+  transition:transform .35s cubic-bezier(.4,0,.2,1), border-color .35s, box-shadow .35s;
+  cursor:pointer;
+}
+.car-card::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(204,0,0,.07),transparent 60%);
+  opacity:0; transition:opacity .35s; z-index:1;
+}
+.car-card:hover {
+  transform:translateY(-10px) scale(1.015);
+  border-color:rgba(204,0,0,.45);
+  box-shadow:0 36px 72px rgba(0,0,0,.65), 0 0 0 1px rgba(204,0,0,.18), inset 0 -2px 0 var(--red);
+}
+.car-card:hover::before { opacity:1; }
+
+.car-visual {
+  background:var(--card2); height:190px;
+  display:flex; align-items:center; justify-content:center;
+  position:relative; overflow:hidden;
+  border-bottom:1px solid var(--border); transition:background .35s;
+}
+.car-card:hover .car-visual { background:#0c0c14; }
+.car-visual::after {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg,transparent,var(--red),transparent);
+  transform:scaleX(0); transition:transform .45s;
+}
+.car-card:hover .car-visual::after { transform:scaleX(1); }
+.car-emo {
+  font-size:76px; line-height:1;
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1), filter .4s;
+  filter:drop-shadow(0 8px 20px rgba(0,0,0,.6));
+}
+.car-card:hover .car-emo {
+  transform:scale(1.22) translateY(-8px) rotate(-4deg);
+  filter:drop-shadow(0 20px 36px rgba(204,0,0,.35));
+}
+.car-hot {
+  position:absolute; top:14px; right:14px;
+  background:linear-gradient(135deg,var(--red),var(--red2));
+  color:white; padding:3px 10px;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:10px; letter-spacing:2px; text-transform:uppercase; font-weight:800;
+  transform:translateY(-6px); opacity:0; transition:all .3s;
+}
+.car-card:hover .car-hot { transform:translateY(0); opacity:1; }
+.car-info { padding:22px 24px 26px; position:relative; z-index:2; }
+.car-brand {
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:11px; letter-spacing:3px; text-transform:uppercase;
+  color:var(--red2); font-weight:700; margin-bottom:5px;
+}
+.car-name {
+  font-family:'Bebas Neue',sans-serif; font-size:30px; letter-spacing:1px;
+  transition:color .3s;
+}
+.car-card:hover .car-name { color:#fff; }
+.car-specs { display:flex; gap:16px; margin-top:14px; padding-top:14px; border-top:1px solid var(--border); }
+.spec { flex:1; }
+.spec-v { font-family:'Barlow Condensed',sans-serif; font-size:18px; font-weight:700; transition:color .3s; }
+.car-card:hover .spec-v { color:var(--red2); }
+.spec-k { font-size:9.5px; letter-spacing:1.5px; text-transform:uppercase; color:#2e2e44; font-family:'Barlow Condensed',sans-serif; margin-top:1px; }
+.car-cta { display:flex; justify-content:space-between; align-items:center; margin-top:18px; }
+.car-price { font-family:'Bebas Neue',sans-serif; font-size:22px; color:var(--red2); }
+.car-btn {
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:11px; letter-spacing:2px; text-transform:uppercase; font-weight:700;
+  color:var(--muted); text-decoration:none;
+  display:flex; align-items:center; gap:6px; transition:color .3s,gap .3s;
+}
+.car-btn:hover { color:var(--red2); gap:10px; }
+
+/* SPEEDO SECTION */
+.speedo-section {
+  padding:80px 56px; background:var(--dark2);
+  border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+}
+.speedo-inner { display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center; }
+.speedo-text h2 {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(36px,4.5vw,58px); letter-spacing:2px; line-height:1.05;
+  margin:14px 0 20px;
+}
+.speedo-text p { font-size:15.5px; color:var(--muted); line-height:1.85; max-width:400px; margin-bottom:32px; }
+.speedo-features { display:flex; flex-direction:column; gap:14px; }
+.feat {
+  display:flex; align-items:center; gap:14px;
+  padding:14px 18px; background:var(--card); border:1px solid var(--border);
+  transition:border-color .3s, transform .3s, box-shadow .3s; cursor:default;
+}
+.feat:hover { border-color:var(--border-red); transform:translateX(8px); box-shadow:0 0 24px rgba(204,0,0,.1); }
+.feat-icon {
+  font-size:24px; width:44px; height:44px;
+  background:rgba(204,0,0,.08);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  transition:background .3s;
+}
+.feat:hover .feat-icon { background:rgba(204,0,0,.16); }
+.feat-name { font-family:'Barlow Condensed',sans-serif; font-size:14px; letter-spacing:1.5px; text-transform:uppercase; font-weight:700; transition:color .3s; }
+.feat:hover .feat-name { color:var(--red2); }
+.feat-desc { font-size:12.5px; color:var(--muted); margin-top:2px; }
+
+/* SPEEDO VISUAL - pure CSS animation */
+.speedo-visual { display:flex; align-items:center; justify-content:center; }
+.speedo-wrap { position:relative; width:320px; height:320px; }
+.speedo-svg { width:100%; height:100%; }
+.speedo-needle {
+  transform-origin:50% 85%;
+  animation:needleSpin 3s 1s cubic-bezier(.34,1.1,.64,1) forwards;
+  transform:rotate(-90deg);
+}
+@keyframes needleSpin {
+  0%   { transform:rotate(-90deg); }
+  100% { transform:rotate(45deg); }
+}
+.speedo-center {
+  position:absolute; top:56%; left:50%;
+  transform:translate(-50%,-50%); text-align:center; pointer-events:none;
+}
+.speedo-speed {
+  font-family:'Bebas Neue',sans-serif; font-size:62px;
+  background:linear-gradient(135deg,var(--red),var(--red2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; line-height:1;
+}
+.speedo-unit { font-family:'Barlow Condensed',sans-serif; font-size:12px; letter-spacing:3px; color:var(--muted); text-transform:uppercase; }
+
+/* BRANDS */
+.brands-section { padding:80px 56px; }
+.brands-grid {
+  display:grid; grid-template-columns:repeat(5,1fr);
+  gap:1px; border:1px solid var(--border); margin-top:48px; overflow:hidden;
+}
+.brand-item {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:30px 16px; gap:10px;
+  background:var(--card); border-right:1px solid var(--border); border-bottom:1px solid var(--border);
+  cursor:pointer; transition:background .3s, transform .3s; position:relative; overflow:hidden;
+}
+.brand-item::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(204,0,0,.08),transparent);
+  opacity:0; transition:opacity .3s;
+}
+.brand-item:hover { background:var(--card2); transform:scale(1.05); z-index:2; }
+.brand-item:hover::before { opacity:1; }
+.brand-emo { font-size:36px; transition:transform .35s cubic-bezier(.34,1.56,.64,1); }
+.brand-item:hover .brand-emo { transform:scale(1.28) rotate(-5deg); }
+.brand-name { font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:2px; color:var(--muted); transition:color .3s; }
+.brand-item:hover .brand-name { color:var(--red2); }
+
+/* COUNTER */
+.counter-section {
+  padding:80px 56px;
+  background:linear-gradient(135deg,#070709,#0c050a);
+  border-top:1px solid var(--border-red); border-bottom:1px solid var(--border-red);
+  position:relative; overflow:hidden;
+}
+.counter-section::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse 60% 100% at 50% 50%,rgba(204,0,0,.06),transparent);
+  pointer-events:none;
+}
+.counter-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:2px; position:relative; z-index:1; }
+.counter-item {
+  text-align:center; padding:44px 20px;
+  border:1px solid var(--border); background:rgba(14,14,22,.6);
+  transition:border-color .3s, background .3s, transform .3s; cursor:default;
+}
+.counter-item:hover {
+  border-color:var(--border-red); background:rgba(20,14,22,.8);
+  transform:translateY(-6px); box-shadow:0 24px 48px rgba(0,0,0,.4);
+}
+.counter-emoji { font-size:36px; margin-bottom:14px; display:block; transition:transform .35s cubic-bezier(.34,1.56,.64,1); }
+.counter-item:hover .counter-emoji { transform:scale(1.22); }
+.counter-num {
+  font-family:'Bebas Neue',sans-serif; font-size:56px;
+  background:linear-gradient(135deg,var(--red),var(--red2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; line-height:1;
+}
+.counter-label { font-family:'Barlow Condensed',sans-serif; font-size:12px; letter-spacing:3px; text-transform:uppercase; color:var(--muted); margin-top:8px; }
+
+/* NEWS */
+.news-section { padding:100px 56px; }
+.news-grid { display:grid; grid-template-columns:1.6fr 1fr; gap:18px; margin-top:52px; }
+.news-main {
+  background:var(--card); border:1px solid var(--border); overflow:hidden;
+  transition:border-color .35s, transform .35s, box-shadow .35s; cursor:pointer;
+}
+.news-main:hover { border-color:rgba(204,0,0,.4); transform:translateY(-6px); box-shadow:0 32px 64px rgba(0,0,0,.5); }
+.news-visual {
+  height:240px; display:flex; align-items:center; justify-content:center;
+  font-size:100px; background:var(--card2); border-bottom:1px solid var(--border);
+  position:relative; overflow:hidden; transition:background .35s;
+}
+.news-main:hover .news-visual { background:#0c0c14; }
+.news-v-emo { transition:transform .4s cubic-bezier(.34,1.56,.64,1); display:inline-block; }
+.news-main:hover .news-v-emo { transform:scale(1.15); }
+.news-visual::after {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg,transparent,var(--red),transparent);
+  transform:scaleX(0); transition:transform .4s;
+}
+.news-main:hover .news-visual::after { transform:scaleX(1); }
+.news-body { padding:26px 28px 30px; }
+.news-cat { font-family:'Barlow Condensed',sans-serif; font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--red2); font-weight:700; margin-bottom:10px; }
+.news-title { font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:700; line-height:1.35; margin-bottom:10px; transition:color .3s; }
+.news-main:hover .news-title { color:var(--red2); }
+.news-desc { font-size:14px; color:var(--muted); line-height:1.7; }
+.news-side { display:flex; flex-direction:column; gap:18px; }
+.news-small {
+  background:var(--card); border:1px solid var(--border);
+  display:flex; overflow:hidden; flex:1;
+  transition:border-color .3s, transform .3s, box-shadow .3s; cursor:pointer;
+}
+.news-small:hover { border-color:rgba(204,0,0,.35); transform:translateX(6px); box-shadow:0 12px 32px rgba(0,0,0,.4); }
+.news-small-img {
+  width:96px; min-width:96px;
+  display:flex; align-items:center; justify-content:center; font-size:40px;
+  background:var(--card2); border-right:1px solid var(--border); transition:background .3s;
+}
+.news-small:hover .news-small-img { background:#0c0c14; }
+.news-small-body { padding:16px 18px; display:flex; flex-direction:column; justify-content:center; }
+.news-small-cat { font-family:'Barlow Condensed',sans-serif; font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--red2); font-weight:700; margin-bottom:6px; }
+.news-small-title { font-family:'Barlow Condensed',sans-serif; font-size:16px; font-weight:700; line-height:1.3; transition:color .3s; }
+.news-small:hover .news-small-title { color:var(--red2); }
+
+/* BACK TOP */
+.back-top {
+  position:fixed; bottom:28px; right:28px; z-index:400;
+  width:46px; height:46px;
+  background:linear-gradient(135deg,var(--red),var(--red2));
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; text-decoration:none; color:white;
+  box-shadow:0 6px 24px rgba(204,0,0,.4);
+  transition:transform .25s, box-shadow .25s;
+}
+.back-top:hover { transform:translateY(-4px) scale(1.1); box-shadow:0 14px 36px rgba(204,0,0,.6); }
+
+/* FOOTER */
+footer { background:var(--dark2); border-top:1px solid var(--border); padding:52px 56px 32px; }
+.footer-top { display:flex; justify-content:space-between; align-items:flex-start; gap:40px; flex-wrap:wrap; margin-bottom:36px; }
+.logo-big { font-family:'Bebas Neue',sans-serif; font-size:36px; letter-spacing:8px; background:linear-gradient(135deg,var(--red),var(--red2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; display:block; margin-bottom:12px; }
+.footer-brand p { font-size:14px; color:var(--muted); max-width:260px; line-height:1.75; }
+.footer-links h4 { font-family:'Barlow Condensed',sans-serif; font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--red2); font-weight:700; margin-bottom:18px; }
+.footer-links ul { list-style:none; display:flex; flex-direction:column; gap:10px; }
+.footer-links a { color:var(--muted); text-decoration:none; font-size:14px; transition:color .25s, padding-left .25s; display:inline-block; }
+.footer-links a:hover { color:var(--text); padding-left:6px; }
+.footer-bottom { padding-top:24px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+.footer-copy { font-size:12px; color:#2a2a3a; font-family:'Barlow Condensed',sans-serif; letter-spacing:1px; }
+.footer-socials { display:flex; gap:10px; }
+.soc { width:36px; height:36px; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:16px; text-decoration:none; transition:border-color .3s, background .3s, transform .3s; }
+.soc:hover { border-color:var(--border-red); background:rgba(204,0,0,.1); transform:translateY(-3px) scale(1.1); }
+.rot{
+  width: 250px;
+  height: 150px;
+}
+.ree{
+  width: 100px;
+  height: 50px;
+}
+.sr{
+  width: 400px;
+  height: 280px;
+}
+.sre{
+  width: 100px;
+  height: 80px;
+}
+.res{
+  width: 790px;
+  height: 290px;
+}
+.olin{
+  width: 400px;
+  height: 290px;
+}
+</style>
+</head>
+<body>
+
+<a href="#bosh" class="back-top">↑</a>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">DRIVE</a>
+  <ul class="nav-links">
+    <li><a href="#" class="active">Avtomobiller</a></li>
+    <li><a href="#">Salishtiriw</a></li>
+    <li><a href="#">Galereya</a></li>
+    <li><a href="#">Texnik</a></li>
+    <li><a href="#">Xabarlar</a></li>
+  </ul>
+  <a href="#" class="nav-btn">Ariza Beriw</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="bosh">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-ghost">V8</div>
+  <div class="hero-content">
+    <div class="hero-badge"><div class="badge-dot"></div> Avtomobil Dúnyasına Xosh Keldiñiz</div>
+    <h1>AVTOMOBIL<span class="acc">DÚNYASI</span></h1>
+    <div class="hero-line"></div>
+    <p class="hero-desc">Eń jańa avtomobiller, texnik maǵlıwmatlar, salishtiriw hám tolıq talqınlar. Tezlik, quwat hám zámanagóy texnologiyalar bir jerde.</p>
+    <div class="hero-cta">
+      <a href="#" class="btn-main"><span class="ico"></span> Avtomobillerdi Kóriw</a>
+      <a href="#" class="btn-outline"><span class="ico">📊</span> Salishtiriw</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><div class="stat-num">500+</div><div class="stat-label">Avtomobil Modeli</div></div>
+      <div class="stat-item"><div class="stat-num">50+</div><div class="stat-label">Avtomobil Brendı</div></div>
+      <div class="stat-item"><div class="stat-num">12K+</div><div class="stat-label">Xarıdarlar</div></div>
+      <div class="stat-item"><div class="stat-num">98%</div><div class="stat-label">Razılıq</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marq-item"><span class="marq-emoji"><img class="ree" src="ferrari.jpg" alt=""></span> FERRARI <span class="marq-sep"></span></div>
+    <div class="marq-item"><span class="marq-emoji"><img class="ree" src="lambo.avif" alt=""></span> LAMBORGHINI <span class="marq-sep"></span></div>
+    <div class="marq-item"><span class="marq-emoji"><img class="ree" src="tesla.webp" alt=""></span> TESLA <span class="marq-sep"></span></div>
+    <div class="marq-item"><span class="marq-emoji"><img class="ree" src="bmw-m5-f90.jpg" alt=""></span> BMW <span class="marq-sep"></span></div>
+    <div class="marq-item"><span class="marq-emoji"><img class="ree" src="mers.webp" alt=""></span> MERCEDES <span class="marq-sep"></span></div>
+    <div class="marq-item"><span class="marq-emoji"><img class="ree"src="porshe.webp" alt=""></span> PORSCHE <span class="marq-sep"></span></div>
+    <div class="marq-item"><span class="marq-emoji"><img class="ree" src="audi-r8+.jpg" alt=""></span> AUDI <span class="marq-sep"></span></div>
+    <div class="marq-item"><span class="marq-emoji"><img class="ree" src="bugatti.avif" alt=""></span> BUGATTI <span class="marq-sep"></span></div>
+    <div class="marq-item"><span class="marq-emoji"><img class="ree" src="ferrari.jpg" alt=""></span> FERRARI <span class="marq-sep"></span></div>
+    <div class="marq-item"><span class="marq-emoji"><img class="ree" src="lambo-revuelto.jpg" alt=""></span> LAMBORGHINI <span class="marq-sep"></span></div>
+    <div class="marq-item"><span class="marq-emoji"><img class="ree" src="tesla.webp" alt=""></span> TESLA <span class="marq-sep"></span></div>
+    <div class="marq-item"><span class="marq-emoji"><img class="ree" src="bmw-m5-f90.jpg" alt=""></span> BMW <span class="marq-sep"></span></div>
+    <div class="marq-item"><span class="marq-emoji"><img class="ree" src="mers.webp" alt=""></span> MERCEDES <span class="marq-sep"></span></div>
+    <div class="marq-item"><span class="marq-emoji"><img class="ree" src="porshe.webp" alt=""></span> PORSCHE <span class="marq-sep"></span></div>
+    <div class="marq-item"><span class="marq-emoji"><img class="ree" src="audi-r8+.jpg" alt=""></span> AUDI <span class="marq-sep"></span></div>
+    <div class="marq-item"><span class="marq-emoji"><img class="ree" src="bugatti.avif" alt=""></span> BUGATTI <span class="marq-sep"></span></div>
+  </div>
+</div>
+
+<!-- CARS -->
+<section class="section">
+  <div class="section-head">
+    <div>
+      <div class="section-tag">Eń Jaqsılar</div>
+      <div class="section-title">TAŃLAWLI AVTOMOBILLER</div>
+    </div>
+    <a href="#" class="section-more">Barlıǵın Kóriw →</a>
+  </div>
+  <div class="cars-grid">
+    <div class="car-card">
+      <div class="car-visual"><span class="car-emo"><img class="sr" src="ferrari.jpg" alt=""></span><span class="car-hot">🔥 Tańlaw</span></div>
+      <div class="car-info">
+        <div class="car-brand">Ferrari</div>
+        <div class="car-name">SF90 STRADALE</div>
+        <div class="car-specs">
+          <div class="spec"><div class="spec-v">986 at</div><div class="spec-k">Quwat</div></div>
+          <div class="spec"><div class="spec-v">2.5 s</div><div class="spec-k">0–100</div></div>
+          <div class="spec"><div class="spec-v">340 km/s</div><div class="spec-k">Max</div></div>
+        </div>
+        <div class="car-cta"><div class="car-price">$625,000</div><a href="#" class="car-btn">Maǵlıwmat →</a></div>
+      </div>
+    </div>
+    <div class="car-card">
+      <div class="car-visual"><span class="car-emo"><img class="sr" src="lambo.avif" alt=""></span><span class="car-hot">⚡ Jańa</span></div>
+      <div class="car-info">
+        <div class="car-brand">Lamborghini</div>
+        <div class="car-name">HURACÁN EVO</div>
+        <div class="car-specs">
+          <div class="spec"><div class="spec-v">640 at</div><div class="spec-k">Quwat</div></div>
+          <div class="spec"><div class="spec-v">2.9 s</div><div class="spec-k">0–100</div></div>
+          <div class="spec"><div class="spec-v">325 km/s</div><div class="spec-k">Max</div></div>
+        </div>
+        <div class="car-cta"><div class="car-price">$248,000</div><a href="#" class="car-btn">Maǵlıwmat →</a></div>
+      </div>
+    </div>
+    <div class="car-card">
+      <div class="car-visual"><span class="car-emo"><img class="sr" src="tesla.webp" alt=""></span><span class="car-hot">🌱 Elektr</span></div>
+      <div class="car-info">
+        <div class="car-brand">Tesla</div>
+        <div class="car-name">MODEL S PLAID</div>
+        <div class="car-specs">
+          <div class="spec"><div class="spec-v">1020 at</div><div class="spec-k">Quwat</div></div>
+          <div class="spec"><div class="spec-v">1.99 s</div><div class="spec-k">0–100</div></div>
+          <div class="spec"><div class="spec-v">322 km/s</div><div class="spec-k">Max</div></div>
+        </div>
+        <div class="car-cta"><div class="car-price">$89,990</div><a href="#" class="car-btn">Maǵlıwmat →</a></div>
+      </div>
+    </div>
+    <div class="car-card">
+      <div class="car-visual"><span class="car-emo"><img class="sr" src="bmw-m5-f90.jpg" alt=""></span><span class="car-hot">💎 Premium</span></div>
+      <div class="car-info">
+        <div class="car-brand">BMW</div>
+        <div class="car-name">M5 COMPETITION</div>
+        <div class="car-specs">
+          <div class="spec"><div class="spec-v">627 at</div><div class="spec-k">Quwat</div></div>
+          <div class="spec"><div class="spec-v">3.3 s</div><div class="spec-k">0–100</div></div>
+          <div class="spec"><div class="spec-v">305 km/s</div><div class="spec-k">Max</div></div>
+        </div>
+        <div class="car-cta"><div class="car-price">$105,000</div><a href="#" class="car-btn">Maǵlıwmat →</a></div>
+      </div>
+    </div>
+    <div class="car-card">
+      <div class="car-visual"><span class="car-emo"><img class="sr" src="mers.webp" alt=""></span><span class="car-hot">👑 Lüks</span></div>
+      <div class="car-info">
+        <div class="car-brand">Mercedes</div>
+        <div class="car-name">AMG GT BLACK</div>
+        <div class="car-specs">
+          <div class="spec"><div class="spec-v">720 at</div><div class="spec-k">Quwat</div></div>
+          <div class="spec"><div class="spec-v">3.2 s</div><div class="spec-k">0–100</div></div>
+          <div class="spec"><div class="spec-v">325 km/s</div><div class="spec-k">Max</div></div>
+        </div>
+        <div class="car-cta"><div class="car-price">$325,000</div><a href="#" class="car-btn">Maǵlıwmat →</a></div>
+      </div>
+    </div>
+    <div class="car-card">
+      <div class="car-visual"><span class="car-emo"><img class="sr" src="porshe.webp" alt=""></span><span class="car-hot">🏆 #1</span></div>
+      <div class="car-info">
+        <div class="car-brand">Porsche</div>
+        <div class="car-name">911 GT3 RS</div>
+        <div class="car-specs">
+          <div class="spec"><div class="spec-v">518 at</div><div class="spec-k">Quwat</div></div>
+          <div class="spec"><div class="spec-v">3.2 s</div><div class="spec-k">0–100</div></div>
+          <div class="spec"><div class="spec-v">296 km/s</div><div class="spec-k">Max</div></div>
+        </div>
+        <div class="car-cta"><div class="car-price">$223,800</div><a href="#" class="car-btn">Maǵlıwmat →</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SPEEDO -->
+<section class="speedo-section">
+  <div class="speedo-inner">
+    <div class="speedo-text">
+      <div class="section-tag">Nege Biz?</div>
+      <h2>TEZLIK<br><span style="color:var(--red2)">HÁM QUWAT</span><br>BIR JERDE</h2>
+      <p>Dúnyanıń eń jaqsı avtomobilleri haqqında tolıq texnik maǵlıwmatlar, professional bahalawlar hám nárx salistiriwleri.</p>
+      <div class="speedo-features">
+        <div class="feat"><div class="feat-icon">🔧</div><div><div class="feat-name">Texnik Sıpatlama</div><div class="feat-desc">Hár bir avtomobildiń tolıq parametrleri</div></div></div>
+        <div class="feat"><div class="feat-icon">📊</div><div><div class="feat-name">Biylik Salishtiriw</div><div class="feat-desc">Avtomobillerdi biylik boyınsha salıstırıw</div></div></div>
+        <div class="feat"><div class="feat-icon">⭐</div><div><div class="feat-name">Expert Bahalawlar</div><div class="feat-desc">Kásip süriwshilerden haqıyqıy pikirleri</div></div></div>
+        <div class="feat"><div class="feat-icon">💰</div><div><div class="feat-name">Nárx Salistiriwi</div><div class="feat-desc">Nárx/sapa qatnasin aqılga sıylı talqın</div></div></div>
+      </div>
+    </div>
+    <div class="speedo-visual">
+      <div class="speedo-wrap">
+        <svg class="speedo-svg" viewBox="0 0 320 320">
+          <defs>
+            <linearGradient id="ag" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#440000"/>
+              <stop offset="50%" stop-color="#CC0000"/>
+              <stop offset="100%" stop-color="#FF1A1A"/>
+            </linearGradient>
+          </defs>
+          <path d="M 40 240 A 120 120 0 1 1 280 240" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="20" stroke-linecap="round"/>
+          <path d="M 40 240 A 120 120 0 1 1 280 240" fill="none" stroke="url(#ag)" stroke-width="20" stroke-linecap="round" stroke-dasharray="377" stroke-dashoffset="100" opacity=".85"/>
+          <g stroke="rgba(255,255,255,0.12)" stroke-width="1.5">
+            <line x1="160" y1="30" x2="160" y2="52" transform="rotate(-135 160 160)"/>
+            <line x1="160" y1="30" x2="160" y2="52" transform="rotate(-90 160 160)"/>
+            <line x1="160" y1="30" x2="160" y2="52" transform="rotate(-45 160 160)"/>
+            <line x1="160" y1="30" x2="160" y2="52" transform="rotate(0 160 160)"/>
+            <line x1="160" y1="30" x2="160" y2="52" transform="rotate(45 160 160)"/>
+          </g>
+          <text x="38" y="250" fill="#2a2a40" font-family="Bebas Neue" font-size="13">0</text>
+          <text x="146" y="48" fill="#2a2a40" font-family="Bebas Neue" font-size="13">160</text>
+          <text x="268" y="250" fill="#2a2a40" font-family="Bebas Neue" font-size="13">320</text>
+          <line class="speedo-needle" x1="160" y1="272" x2="160" y2="64" stroke="url(#ag)" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="160" cy="272" r="11" fill="#0E0E16" stroke="var(--red)" stroke-width="2"/>
+          <circle cx="160" cy="272" r="5" fill="var(--red2)"/>
+        </svg>
+        <div class="speedo-center">
+          <div class="speedo-speed">320</div>
+          <div class="speedo-unit">km/soat</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BRANDS -->
+<section class="brands-section">
+  <div class="section-head">
+    <div>
+      <div class="section-tag">Sherikler</div>
+      <div class="section-title">DÚNYANÍŃ BRENDLERI</div>
+    </div>
+  </div>
+  <div class="brands-grid">
+    <div class="brand-item"><span class="brand-emo"><img class="rot" src="ferrari.jpg" alt=""></span><span class="brand-name">FERRARI</span></div>
+    <div class="brand-item"><span class="brand-emo"><img class="rot" src="lambo.avif" alt=""></span><span class="brand-name">LAMBORGHINI</span></div>
+    <div class="brand-item"><span class="brand-emo"><img class="rot" src="tesla.webp" alt=""></span><span class="brand-name">TESLA</span></div>
+    <div class="brand-item"><span class="brand-emo"><img class="rot" src="bmw-m5-f90.jpg" alt=""></span><span class="brand-name">BMW</span></div>
+    <div class="brand-item"><span class="brand-emo"><img class="rot" src="mers.webp" alt=""></span><span class="brand-name">MERCEDES</span></div>
+    <div class="brand-item"><span class="brand-emo"><img class="rot" src="porshe.webp" alt=""></span><span class="brand-name">PORSCHE</span></div>
+    <div class="brand-item"><span class="brand-emo"><img class="rot" src="audi-r8+.jpg" alt=""></span><span class="brand-name">AUDI</span></div>
+    <div class="brand-item"><span class="brand-emo"><img class="rot" src="bugatti.avif" alt=""></span><span class="brand-name">BUGATTI</span></div>
+    <div class="brand-item"><span class="brand-emo"><img class="rot" src="mclaren-720s-spider.avif" alt=""></span><span class="brand-name">MCLAREN</span></div>
+    <div class="brand-item"><span class="brand-emo"><img class="rot" src="rolls-royce.jpg" alt=""></span><span class="brand-name">ROLLS ROYCE</span></div>
+  </div>
+</section>
+
+<!-- COUNTERS -->
+<section class="counter-section">
+  <div class="counter-grid">
+    <div class="counter-item"><span class="counter-emoji"><img class="olin" src="bugatti.avif" alt=""></span><div class="counter-num">500+</div><div class="counter-label">Avtomobil Modeli</div></div>
+    <div class="counter-item"><span class="counter-emoji"><img class="olin" src="suwret55.png" alt=""></span><div class="counter-num">50+</div><div class="counter-label">Dúnya Brendı</div></div>
+    <div class="counter-item"><span class="counter-emoji"><img class="olin" src="mark.webp" alt=""></span><div class="counter-num">12,000+</div><div class="counter-label">Xarıdarlar</div></div>
+    <div class="counter-item"><span class="counter-emoji"><img class="olin" src="ilonmaska.jpg" alt=""></span><div class="counter-num">98%</div><div class="counter-label">Razılıq</div></div>
+  </div>
+</section>
+
+<!-- NEWS -->
+<section class="news-section">
+  <div class="section-head">
+    <div>
+      <div class="section-tag">Sońǵı Xabarlar</div>
+      <div class="section-title">AVTODÚNYA JAŃALIQLARI</div>
+    </div>
+    <a href="#" class="section-more">Barlıǵın oqıw →</a>
+  </div>
+  <div class="news-grid">
+    <div class="news-main">
+      <div class="news-visual"><span class="news-v-emo"><img class="res" src="ferrari.jpg" alt=""></span></div>
+      <div class="news-body">
+        <div class="news-cat">🔥 Sońǵı xabar</div>
+        <div class="news-title">Ferrari 2025-jılǵı jańa modelın járiyaladı — 1200 at quwatı menen</div>
+        <div class="news-desc">Italiyalı avtomobil gigantı óz tarıxındaǵı eń quwatlı jol avtomobilın sınaǵa shıǵardı. SF90 XX Stradale dep atalǵan bul model dúnyanı hayranlıqta qaldırdı.</div>
+      </div>
+    </div>
+    <div class="news-side">
+      <div class="news-small">
+        <div class="news-small-img"><img class="sre" src="tesla.webp" alt=""></div>
+        <div class="news-small-body">
+          <div class="news-small-cat">Elektr</div>
+          <div class="news-small-title">Tesla Roadster 2025 — 1.9 sekund, 400 km/s</div>
+        </div>
+      </div>
+      <div class="news-small">
+        <div class="news-small-img"><img class="sre" src="bmw-m5-f90.jpg" alt=""></div>
+        <div class="news-small-body">
+          <div class="news-small-cat">BMW</div>
+          <div class="news-small-title">BMW M3 CS: Treknıń eń jaqsı versiyası</div>
+        </div>
+      </div>
+      <div class="news-small">
+        <div class="news-small-img"><img class="sre" src="rolls-royce.jpg" alt=""></div>
+        <div class="news-small-body">
+          <div class="news-small-cat">Lüks</div>
+          <div class="news-small-title">Rolls-Royce Spectre — elektr hám lüks uyǵınlıǵı</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="logo-big">DRIVE</span>
+      <p>Eń jaqsı avtomobiller, texnik maǵlıwmatlar hám dúnya jańalıqları bir jerde.</p>
+    </div>
+    <div class="footer-links">
+      <h4>Bólimler</h4>
+      <ul>
+        <li><a href="#">Avtomobiller</a></li>
+        <li><a href="#">Salishtiriw</a></li>
+        <li><a href="#">Galereya</a></li>
+        <li><a href="#">Texnik</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4>Brendler</h4>
+      <ul>
+        <li><a href="#">Ferrari</a></li>
+        <li><a href="#">Lamborghini</a></li>
+        <li><a href="#">Tesla</a></li>
+        <li><a href="#">BMW</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4>Baylanıs</h4>
+      <ul>
+        <li><a href="#">Biz Haqqımızda</a></li>
+        <li><a href="#">Ariza Beriw</a></li>
+        <li><a href="#">Járdem</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2025 DRIVE — Barlıq huqıqlar qorǵalǵan</p>
+    <div class="footer-socials">
+      <a href="#" class="soc">📘</a>
+      <a href="#" class="soc">📸</a>
+      <a href="#" class="soc">🛍️</a>
+      <a href="#" class="soc">▶️</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
